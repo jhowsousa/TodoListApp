@@ -1,0 +1,11 @@
+# Arquivo terraform.tfvars.example
+# Copie para terraform.tfvars e preencha com seus valores
+
+aws_region     = "us-east-1"
+aws_account_id = "455656516575"
+app_name       = "todolistapp"
+environment    = "dev"
+vpc_cidr       = "10.0.0.0/16"
+db_username    = "postgres"
+db_password    = "MUDAR_PARA_SENHA_FORTE"
+db_name        = "todolist_db"
