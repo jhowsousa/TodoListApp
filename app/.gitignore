@@ -1,0 +1,458 @@
+# Git Configuration e Workflows
+
+## 📋 .gitignore
+
+```
+# Dependencies
+node_modules/
+*.npm
+*.yarn
+pnpm-lock.yaml
+yarn.lock
+
+# Production
+dist/
+build/
+.next/
+out/
+
+# Misc
+.DS_Store
+*.pem
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Database
+postgres_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+coverage/
+.nyc_output/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+```
+
+## 🌳 Git Branches
+
+### Estratégia de Branches
+
+```
+main (production)
+├── develop (staging)
+│   ├── feature/nova-funcionalidade
+│   ├── bugfix/corrigir-erro
+│   ├── refactor/melhorar-codigo
+│   └── docs/atualizar-documentacao
+└── release/v1.0.0
+```
+
+### Naming Convention
+
+- `feature/`: Novas funcionalidades
+- `bugfix/`: Correções de bugs
+- `refactor/`: Refatoração de código
+- `docs/`: Atualizações de documentação
+- `perf/`: Melhorias de performance
+- `chore/`: Tarefas administrativas
+
+### Exemplos
+
+```bash
+# Criar branch de feature
+git checkout -b feature/adicionar-filtro-tarefas
+git checkout -b feature/sistema-notificacoes
+
+# Criar branch de bugfix
+git checkout -b bugfix/corrigir-paginacao
+git checkout -b bugfix/validacao-email
+
+# Criar branch de refactor
+git checkout -b refactor/melhorar-performance
+git checkout -b refactor/simplificar-componentes
+
+# Criar branch de documentação
+git checkout -b docs/atualizar-readme
+```
+
+## 📝 Conventional Commits
+
+### Formato
+
+```
+<tipo>(<escopo>): <descrição>
+
+<corpo>
+
+<rodapé>
+```
+
+### Tipos
+
+- `feat`: Nova funcionalidade
+- `fix`: Correção de bug
+- `docs`: Apenas documentação
+- `style`: Mudanças que não afetam o significado do código
+- `refactor`: Mudança que não é feature nem fix
+- `perf`: Mudança que melhora performance
+- `test`: Adicionar ou atualizar testes
+- `chore`: Mudanças em build, dependências, etc.
+
+### Escopos
+
+- `api`: Mudanças na API REST
+- `db`: Mudanças no banco de dados/Prisma
+- `ui`: Mudanças em componentes React
+- `auth`: Autenticação
+- `cache`: Caching com React Query
+
+### Exemplos
+
+```bash
+# Feature
+git commit -m "feat(ui): adicionar filtro por prioridade"
+git commit -m "feat(api): implementar endpoint de busca"
+
+# Fix
+git commit -m "fix(ui): corrigir alinhamento de botões"
+git commit -m "fix(db): corrigir tipo de campo status"
+
+# Refactor
+git commit -m "refactor(api): simplificar validação de tarefas"
+git commit -m "refactor(ui): extrair componentes customizados"
+
+# Docs
+git commit -m "docs: atualizar README com exemplos"
+git commit -m "docs(api): adicionar documentação de endpoints"
+
+# Test
+git commit -m "test(ui): adicionar testes para ListaTarafas"
+git commit -m "test(api): cobrir casos de erro em validação"
+```
+
+### Commit com Corpo
+
+```bash
+git commit -m "feat(api): adicionar paginação em tarefas
+
+- Implementar offset/limit em queries
+- Retornar metadados de paginação
+- Atualizar documentação de API
+
+Closes #123"
+```
+
+## 🔄 Git Workflow
+
+### Workflow de Feature
+
+```bash
+# 1. Atualizar develop
+git checkout develop
+git pull origin develop
+
+# 2. Criar branch de feature
+git checkout -b feature/nova-funcionalidade
+
+# 3. Fazer commits
+git add .
+git commit -m "feat(escopo): descrição"
+git commit -m "test(escopo): adicionar testes"
+
+# 4. Push
+git push origin feature/nova-funcionalidade
+
+# 5. Criar Pull Request no GitHub
+# Ir em GitHub e abrir PR
+
+# 6. Após aprovação, merge
+git checkout develop
+git pull origin develop
+git merge --no-ff feature/nova-funcionalidade
+git push origin develop
+
+# 7. Deletar branch
+git branch -d feature/nova-funcionalidade
+git push origin --delete feature/nova-funcionalidade
+```
+
+### Workflow de Hotfix
+
+```bash
+# 1. Criar branch do main
+git checkout main
+git pull origin main
+git checkout -b hotfix/corrigir-critico
+
+# 2. Fazer fix
+git add .
+git commit -m "fix(escopo): descrição do fix crítico"
+
+# 3. Merge em main
+git checkout main
+git merge --no-ff hotfix/corrigir-critico
+git tag -a v1.0.1 -m "Version 1.0.1"
+git push origin main --tags
+
+# 4. Merge em develop
+git checkout develop
+git merge --no-ff hotfix/corrigir-critico
+git push origin develop
+
+# 5. Deletar branch
+git branch -d hotfix/corrigir-critico
+git push origin --delete hotfix/corrigir-critico
+```
+
+## 📊 Pull Request Template
+
+```markdown
+## Descrição
+Descreva as mudanças em detalhes.
+
+## Tipo de Mudança
+- [ ] Nova funcionalidade
+- [ ] Correção de bug
+- [ ] Mudança em documentação
+- [ ] Refatoração de código
+- [ ] Melhoria de performance
+
+## Como Foi Testado?
+Descreva como foi testado.
+
+## Screenshots (se aplicável)
+Adicione screenshots de mudanças visuais.
+
+## Checklist
+- [ ] Código segue style guide
+- [ ] Testes unitários adicionados/atualizados
+- [ ] Testes passando (npm run test)
+- [ ] Cobertura de testes aceitável
+- [ ] Documentação atualizada
+- [ ] Sem warnings de console
+- [ ] Lint passan (npm run lint)
+
+## Issues Relacionadas
+Closes #123
+```
+
+## 🏷️ Versionamento Semântico
+
+### Formato: MAJOR.MINOR.PATCH
+
+- **MAJOR**: Mudanças incompatíveis na API
+- **MINOR**: Novas funcionalidades mantendo compatibilidade
+- **PATCH**: Correções de bugs
+
+### Exemplos
+
+```
+v0.1.0 - Alpha initial release
+v1.0.0 - Primeira release stable
+v1.1.0 - Nova feature
+v1.1.1 - Bug fix
+v2.0.0 - Breaking changes
+```
+
+### Criar Tags
+
+```bash
+# Tag anotada
+git tag -a v1.0.0 -m "Release version 1.0.0"
+
+# Push tags
+git push origin v1.0.0
+
+# Push todas as tags
+git push origin --tags
+
+# Ver tags
+git tag -l
+git show v1.0.0
+```
+
+## 📦 GitHub Actions Setup
+
+### File: `.github/workflows/ci.yml`
+
+```yaml
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: todolist_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+      
+      - name: Install Backend
+        run: cd backend && npm install
+      
+      - name: Run Migrations
+        run: cd backend && npm run db:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/todolist_test
+      
+      - name: Run Tests
+        run: cd backend && npm run test:coverage
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/todolist_test
+      
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./backend/coverage/lcov.info
+  
+  frontend-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      
+      - name: Install Frontend
+        run: cd frontend && npm install
+      
+      - name: Run Tests
+        run: cd frontend && npm run test:coverage
+      
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./frontend/coverage/lcov.info
+```
+
+## 🔐 Git Hooks com Husky
+
+### Setup
+
+```bash
+npm install husky --save-dev
+npx husky install
+```
+
+### Pre-commit Hook
+
+```bash
+# File: .husky/pre-commit
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+npm run lint
+npm run format
+```
+
+### Commit-msg Hook
+
+```bash
+# File: .husky/commit-msg
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+npx commitlint --edit "$1"
+```
+
+## 📝 Dicas Úteis
+
+```bash
+# Ver histórico em uma linha
+git log --oneline -10
+
+# Ver graph das branches
+git log --graph --oneline --all
+
+# Mostrar mudanças não staged
+git diff
+
+# Mostrar mudanças staged
+git diff --staged
+
+# Amend último commit
+git commit --amend --no-edit
+
+# Rebase interativo
+git rebase -i HEAD~3
+
+# Cherry-pick commit
+git cherry-pick <hash-do-commit>
+
+# Stash mudanças
+git stash
+git stash pop
+
+# Reset último commit (mantém mudanças)
+git reset --soft HEAD~1
+
+# Reset e descartar mudanças
+git reset --hard HEAD~1
+```
+
+---
+
+**Seguindo estas práticas, o projeto permanecerá organizado e fácil de manter!**

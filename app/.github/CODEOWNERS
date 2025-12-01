@@ -1,0 +1,25 @@
+# Code Owners
+
+# Padrão: path/to/file @username
+
+# Frontend
+/frontend/ @seu-usuario
+/frontend/**/*.tsx @seu-usuario
+/frontend/**/*.ts @seu-usuario
+
+# Backend
+/backend/ @seu-usuario
+/backend/**/*.ts @seu-usuario
+
+# Infraestrutura e Configuração
+/docker-compose.yml @seu-usuario
+/backend/Dockerfile @seu-usuario
+/frontend/Dockerfile @seu-usuario
+
+# Documentação
+/docs/ @seu-usuario
+/README.md @seu-usuario
+/.github/ @seu-usuario
+
+# Prisma
+/backend/prisma/ @seu-usuario

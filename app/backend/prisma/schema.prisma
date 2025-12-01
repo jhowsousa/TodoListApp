@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  nome      String
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  tarefas Tarefa[]
+
+  @@map("usuarios")
+}
+
+model Tarefa {
+  id                  String   @id @default(cuid())
+  titulo              String
+  descricao           String?
+  status              Status   @default(ABERTA)
+  prioridade          Prioridade @default(MEDIA)
+  categoria           String?
+  dataVencimento      DateTime?
+  padraoRecorrencia   Recorrencia @default(NENHUM)
+  etiquetas           String[]
+  criadoEm            DateTime @default(now())
+  atualizadoEm        DateTime @updatedAt
+  concluidoEm         DateTime?
+
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([status])
+  @@index([dataVencimento])
+  @@map("tarefas")
+}
+
+enum Status {
+  ABERTA
+  CONCLUIDA
+  ARQUIVADA
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum Recorrencia {
+  NENHUM
+  DIARIO
+  SEMANAL
+  MENSAL
+}
